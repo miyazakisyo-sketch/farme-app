@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>キャベツ営農ノート｜嬬恋村田代</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:#f9fafb;color:#1f2937;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.header{background:#166534;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:40;}
+.header-title{font-weight:700;font-size:16px;line-height:1.2;}
+.header-sub{font-size:11px;color:#86efac;}
+.header-right{margin-left:auto;text-align:right;font-size:11px;color:#86efac;}
+.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:80px;}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #f0f0f0;display:flex;box-shadow:0 -2px 10px rgba(0,0,0,.08);z-index:40;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 6px;border:none;background:transparent;cursor:pointer;color:#9ca3af;font-size:11px;gap:2px;}
+.nav-btn.active{color:#166534;}
+.nav-dot{width:16px;height:3px;border-radius:2px;background:#166534;margin-top:1px;}
+.nav-icon{font-size:20px;line-height:1;}
+/* Cards */
+.card{background:#fff;border-radius:16px;border:1px solid #f3f4f6;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;}
+.card-p{padding:16px;}
+/* Grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+/* Badge */
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.badge-green{background:#dcfce7;color:#166534;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-orange{background:#ffedd5;color:#c2410c;}
+.badge-gray{background:#f3f4f6;color:#6b7280;}
+.badge-red{background:#fee2e2;color:#dc2626;}
+.badge-purple{background:#f3e8ff;color:#7c3aed;}
+.badge-amber{background:#fef3c7;color:#92400e;}
+/* Banner */
+.banner{background:linear-gradient(135deg,#166534,#16a34a);border-radius:16px;padding:16px;color:#fff;margin-bottom:12px;}
+.season-hint{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px;margin-bottom:12px;}
+/* Form */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:8px;}
+.modal{background:#fff;border-radius:24px 24px 16px 16px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #f3f4f6;position:sticky;top:0;background:#fff;z-index:1;}
+.modal-body{padding:20px;}
+.form-label{display:block;font-size:12px;color:#6b7280;font-weight:600;margin-bottom:4px;}
+.form-input{width:100%;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;font-size:14px;background:#f9fafb;outline:none;-webkit-appearance:none;font-family:inherit;}
+.form-input:focus{border-color:#16a34a;}
+.form-group{margin-bottom:12px;}
+.form-row{display:flex;gap:8px;}
+.form-row .form-group{flex:1;}
+textarea.form-input{resize:none;height:60px;}
+.btn{width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;border:none;cursor:pointer;font-family:inherit;}
+.btn-green{background:#16a34a;color:#fff;}
+.btn-red{background:#dc2626;color:#fff;}
+.btn-outline-red{background:transparent;border:1px solid #fca5a5;color:#ef4444;margin-top:8px;}
+.close-btn{width:28px;height:28px;border-radius:50%;background:#f3f4f6;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+/* Filter pills */
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;font-family:inherit;}
+.pill.active{background:#16a34a;color:#fff;border-color:#16a34a;}
+/* Tab switch */
+.tab-switch{display:flex;gap:4px;background:#f3f4f6;padding:4px;border-radius:12px;margin-bottom:16px;}
+.tab-switch-btn{flex:1;padding:8px;font-size:13px;font-weight:600;border:none;border-radius:8px;cursor:pointer;background:transparent;color:#6b7280;font-family:inherit;}
+.tab-switch-btn.active{background:#fff;color:#166534;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:right;color:#9ca3af;font-weight:500;padding:6px 4px;border-bottom:1px solid #f3f4f6;}
+th:first-child{text-align:left;}
+td{text-align:right;padding:6px 4px;border-bottom:1px solid #f9fafb;color:#374151;}
+td:first-child{text-align:left;color:#6b7280;}
+tr.today{background:#f0fdf4;}
+/* Progress bar */
+.progress-bar{background:#f3f4f6;border-radius:99px;height:8px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;}
+/* Advice */
+.advice-box{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px;}
+.kpi-card{border-radius:16px;padding:14px;border:1px solid #f3f4f6;}
+.section-title{font-weight:700;font-size:14px;color:#374151;margin-bottom:12px;}
+.field-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;margin-bottom:6px;}
+.work-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f9fafb;}
+.work-row:last-child{border-bottom:none;}
+.delete-btn{background:transparent;border:none;color:#e5e7eb;font-size:20px;cursor:pointer;padding:0 4px;line-height:1;}
+.delete-btn:hover{color:#f87171;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo}=React;
+const LAT=36.545,LON=138.535;
+
+const WORK_TYPES=["耕起・整地","石灰施用・pH調整","元肥施用","播種（育苗）","定植","中耕・培土","追肥","農薬散布","除草","灌水","結球確認","収穫","出荷調整","土壌消毒","マルチ張り・撤去","霜害・凍霜対策","その他"];
+const VARIETIES=["金系201号","彩里","おきな","YR天空","YRふわとろ","きらぼし303","しずはま303","冬のぼり","グリーンボール","YRサボイ","その他"];
+const STATUSES=["栽培中","作付予定","収穫済","休耕（冬季）"];
+const FIELD_COLORS=["#4CAF50","#FF9800","#2196F3","#9C27B0","#F44336","#009688"];
+const STATUS_BADGE={"栽培中":"badge badge-green","作付予定":"badge badge-blue","収穫済":"badge badge-orange","休耕（冬季）":"badge badge-gray"};
+
+const PESTICIDE_DB=[
+  {id:1,name:"アファーム乳剤",type:"殺虫剤",target:"コナガ・アオムシ・ヨトウムシ",dilution:2000,timing:"収穫3日前まで",maxTimes:3,note:"コナガへの効果が高い"},
+  {id:2,name:"プレバソンフロアブル5",type:"殺虫剤",target:"ハスモンヨトウ・オオタバコガ・コナガ",dilution:1000,timing:"収穫前日まで",maxTimes:3,note:""},
+  {id:3,name:"コテツフロアブル",type:"殺虫剤",target:"コナガ・アオムシ・アブラムシ類",dilution:2000,timing:"収穫3日前まで",maxTimes:3,note:""},
+  {id:4,name:"ベネビアOD",type:"殺虫剤",target:"コナガ・アオムシ・ヨトウムシ・アザミウマ類",dilution:2000,timing:"収穫前日まで",maxTimes:3,note:""},
+  {id:5,name:"スタークル顆粒水溶剤",type:"殺虫剤",target:"アブラムシ類・コナガ・アオムシ",dilution:4000,timing:"収穫7日前まで",maxTimes:2,note:"ジノテフラン成分の総使用回数3回以内"},
+  {id:6,name:"モスピラン顆粒水溶剤",type:"殺虫剤",target:"アブラムシ類・コナガ",dilution:4000,timing:"収穫7日前まで",maxTimes:2,note:""},
+  {id:7,name:"ダコニール1000",type:"殺菌剤",target:"べと病・黒斑病・菌核病",dilution:1000,timing:"収穫7日前まで",maxTimes:5,note:"低温・多雨のべと病に有効"},
+  {id:8,name:"ジマンダイセン水和剤",type:"殺菌剤",target:"べと病",dilution:500,timing:"収穫30日前まで",maxTimes:3,note:"マンゼブ成分の総使用回数3回以内。かぶれ注意"},
+  {id:9,name:"セイビアーフロアブル20",type:"殺菌剤",target:"菌核病",dilution:1000,timing:"収穫前日まで",maxTimes:3,note:"予防的に散布"},
+  {id:10,name:"ベンレート水和剤",type:"殺菌剤",target:"菌核病・灰色かび病",dilution:2000,timing:"収穫7日前まで",maxTimes:6,note:""},
+  {id:11,name:"カスミンボルドー",type:"殺菌剤",target:"黒腐病・軟腐病",dilution:1000,timing:"収穫7日前まで",maxTimes:4,note:"台風・大雨後の散布が効果的"},
+  {id:12,name:"ヨネポン水和剤",type:"殺菌剤",target:"黒腐病・軟腐病",dilution:500,timing:"収穫7日前まで",maxTimes:5,note:""},
+  {id:13,name:"ネビリュウ",type:"土壌処理剤",target:"根こぶ病",dilution:0,timing:"は種または定植前",maxTimes:2,note:"20〜30kg/10a 全面土壌混和"},
+  {id:14,name:"ランマンフロアブル",type:"土壌処理剤",target:"根こぶ病",dilution:500,timing:"定植前日〜当日",maxTimes:2,note:"シアゾファミド成分の総使用回数6回以内"},
+];
+
+const initFields=[
+  {id:1,name:"上の畑",area:1.2,status:"休耕（冬季）",color:"#4CAF50",planted:"",variety:"金系201号",altitude:1100,memo:"5月上旬定植予定"},
+  {id:2,name:"中の畑",area:0.8,status:"休耕（冬季）",color:"#FF9800",planted:"",variety:"YR天空",altitude:1050,memo:"連作4年目・根こぶ病注意"},
+  {id:3,name:"下の畑",area:1.5,status:"休耕（冬季）",color:"#2196F3",planted:"",variety:"彩里",altitude:980,memo:"6月定植予定"},
+];
+const initRecords=[
+  {id:1,date:"2026-03-10",field:"上の畑",work:"石灰施用・pH調整",memo:"石灰窒素 150kg/10a",cost:18000,weather:"晴"},
+  {id:2,date:"2026-03-05",field:"中の畑",work:"土壌消毒",memo:"ネビリュウ 25kg/10a（根こぶ病対策）",cost:32000,weather:"晴"},
+  {id:3,date:"2025-10-25",field:"下の畑",work:"収穫",memo:"3,200玉 JA搬入",cost:0,weather:"曇"},
+];
+const initSprayLog=[];
+const initFinance=[
+  {id:1,date:"2025-10-28",type:"収入",cat:"JA出荷",item:"秋キャベツ 3,200玉",amount:320000},
+  {id:2,date:"2025-09-15",type:"収入",cat:"JA出荷",item:"夏キャベツ 4,000玉",amount:400000},
+  {id:3,date:"2026-03-05",type:"支出",cat:"農薬・土壌資材",item:"ネビリュウ購入",amount:32000},
+  {id:4,date:"2026-03-10",type:"支出",cat:"肥料・石灰",item:"石灰窒素購入",amount:18000},
+];
+
+// ── UI部品 ──
+function Inp({label,...p}){return(<div className="form-group">{label&&<label className="form-label">{label}</label>}<input className="form-input" {...p}/></div>);}
+function Sel({label,opts,...p}){return(<div className="form-group">{label&&<label className="form-label">{label}</label>}<select className="form-input" {...p}>{opts.map(o=><option key={o}>{o}</option>)}</select></div>);}
+function Txt({label,...p}){return(<div className="form-group">{label&&<label className="form-label">{label}</label>}<textarea className="form-input" {...p}/></div>);}
+function Modal({title,onClose,children}){
+  return(<div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="modal">
+      <div className="modal-header"><span style={{fontWeight:700,fontSize:15}}>{title}</span><button className="close-btn" onClick={onClose}>×</button></div>
+      <div className="modal-body">{children}</div>
+    </div>
+  </div>);
+}
+
+// ── ホーム ──
+function HomeTab({fields,records,finance}){
+  const totalArea=fields.reduce((s,f)=>s+f.area,0).toFixed(1);
+  const active=fields.filter(f=>f.status==="栽培中").length;
+  const yInc=finance.filter(f=>f.type==="収入"&&f.date.startsWith("2026")).reduce((s,f)=>s+f.amount,0);
+  const yExp=finance.filter(f=>f.type==="支出"&&f.date.startsWith("2026")).reduce((s,f)=>s+f.amount,0);
+  const recent=[...records].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const wIcon={"晴":"☀️","曇":"☁️","雨":"🌧️","雪":"❄️","霜":"🧊"};
+  const month=new Date().getMonth()+1;
+  const hints=[{m:[3,4],t:"❄️ 圃場準備・石灰施用の時期"},{m:[4,5],t:"🌱 育苗・定植準備 — 凍霜害に注意"},{m:[5,6],t:"🌿 定植シーズン — 防霜対策を"},{m:[6,7,8],t:"🥬 生育盛期 — コナガ・アオムシの定期防除を"},{m:[8,9,10],t:"🚜 収穫シーズン — JA搬入・出荷の繁忙期"},{m:[10,11],t:"🍂 収穫終盤 — 霜前の収穫を優先"},{m:[11,12,1,2],t:"⛄ 冬期休耕 — 土壌管理・来期計画の時期"}];
+  const hint=hints.find(h=>h.m.includes(month));
+  return(
+    <div>
+      <div className="banner">
+        <div style={{fontSize:11,opacity:.8,marginBottom:2}}>🗻 群馬県吾妻郡嬬恋村田代 / 標高 約1,000〜1,100m</div>
+        <div style={{fontWeight:700,fontSize:17}}>夏秋キャベツ専作農場</div>
+        <div style={{fontSize:11,opacity:.8,marginTop:4}}>収穫期: 7月上旬〜10月下旬 ／ 出荷先: JA嬬恋村</div>
+      </div>
+      <div className="grid2">
+        {[{l:"管理圃場",v:`${fields.length}筆`,s:`総面積 ${totalArea}ha`,i:"🗾",bg:"#f0fdf4"},{l:"栽培中",v:`${active}筆`,s:"現在",i:"🥬",bg:"#f7fee7"},{l:"本年売上",v:`¥${(yInc/10000).toFixed(0)}万`,s:"2026年",i:"💰",bg:"#fefce8"},{l:"本年経費",v:`¥${(yExp/10000).toFixed(0)}万`,s:"2026年",i:"📋",bg:"#fff7ed"}].map(x=>(
+          <div key={x.l} className="kpi-card" style={{background:x.bg}}>
+            <div style={{fontSize:22,marginBottom:4}}>{x.i}</div>
+            <div style={{fontSize:11,color:"#6b7280"}}>{x.l}</div>
+            <div style={{fontWeight:700,fontSize:16,color:"#1f2937"}}>{x.v}</div>
+            <div style={{fontSize:11,color:"#9ca3af"}}>{x.s}</div>
+          </div>
+        ))}
+      </div>
+      {hint&&<div className="season-hint"><div style={{fontSize:12,fontWeight:700,color:"#92400e",marginBottom:4}}>{month}月の営農ポイント</div><div style={{fontSize:13,color:"#78350f"}}>{hint.t}</div></div>}
+      <div className="card card-p">
+        <div className="section-title">🥬 圃場状況</div>
+        {fields.map(f=>(
+          <div key={f.id} className="field-bar" style={{background:f.color+"15"}}>
+            <div style={{width:6,height:36,borderRadius:3,background:f.color,flexShrink:0}}/>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,fontSize:14,color:"#1f2937"}}>{f.name} <span style={{fontSize:11,color:"#9ca3af"}}>({f.altitude}m)</span></div>
+              <div style={{fontSize:12,color:"#6b7280"}}>{f.variety} / {f.area}ha</div>
+            </div>
+            <span className={STATUS_BADGE[f.status]}>{f.status}</span>
+          </div>
+        ))}
+      </div>
+      <div className="card card-p">
+        <div className="section-title">📅 最近の作業</div>
+        {recent.map(r=>(
+          <div key={r.id} className="work-row">
+            <div style={{fontSize:11,color:"#9ca3af",width:42,flexShrink:0,paddingTop:2}}>{r.date.slice(5)}</div>
+            <div style={{fontSize:16,flexShrink:0}}>{wIcon[r.weather]||"🌥"}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:13,fontWeight:600,color:"#374151"}}>{r.field} › {r.work}</div>
+              {r.memo&&<div style={{fontSize:11,color:"#9ca3af",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.memo}</div>}
+            </div>
+            {r.cost>0&&<div style={{fontSize:11,color:"#f97316",flexShrink:0}}>¥{r.cost.toLocaleString()}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── 圃場 ──
+function FieldTab({fields,setFields}){
+  const [modal,setModal]=useState(false);
+  const [detail,setDetail]=useState(null);
+  const blank={name:"",area:"",status:"作付予定",planted:"",variety:"金系201号",altitude:"1000",memo:""};
+  const [form,setForm]=useState(blank);
+  const s=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const add=()=>{if(!form.name)return;setFields(p=>[...p,{...form,id:Date.now(),area:parseFloat(form.area)||0,altitude:parseInt(form.altitude)||1000,color:FIELD_COLORS[p.length%FIELD_COLORS.length]}]);setModal(false);setForm(blank);};
+  const del=id=>{setFields(p=>p.filter(f=>f.id!==id));setDetail(null);};
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+        <div style={{fontWeight:700,fontSize:16}}>圃場管理</div>
+        <button className="btn btn-green" style={{width:"auto",padding:"8px 16px",fontSize:14}} onClick={()=>setModal(true)}>＋ 追加</button>
+      </div>
+      {fields.map(f=>(
+        <div key={f.id} className="card" style={{marginBottom:10,overflow:"hidden",cursor:"pointer"}} onClick={()=>setDetail(f)}>
+          <div style={{height:6,background:f.color}}/>
+          <div className="card-p" style={{padding:14}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+              <div>
+                <div style={{fontWeight:700,fontSize:15,color:"#1f2937"}}>{f.name} <span style={{fontSize:11,color:"#9ca3af",fontWeight:400}}>標高{f.altitude}m</span></div>
+                <div style={{fontSize:13,color:"#6b7280",marginTop:2}}>🥬 {f.variety} ／ 📐 {f.area}ha</div>
+                {f.planted&&<div style={{fontSize:11,color:"#9ca3af",marginTop:2}}>定植予定: {f.planted}</div>}
+                {f.memo&&<div style={{fontSize:11,color:"#9ca3af",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{f.memo}</div>}
+              </div>
+              <span className={STATUS_BADGE[f.status]}>{f.status}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+      {detail&&<Modal title={detail.name} onClose={()=>setDetail(null)}>
+        {[["品種",detail.variety],["面積",`${detail.area}ha`],["標高",`${detail.altitude}m`],["定植予定",detail.planted||"未定"],["メモ",detail.memo||"—"],["状態",detail.status]].map(([k,v])=>(
+          <div key={k} style={{display:"flex",gap:12,padding:"8px 0",borderBottom:"1px solid #f9fafb",fontSize:14}}><span style={{color:"#9ca3af",width:70,flexShrink:0}}>{k}</span><span style={{fontWeight:600}}>{v}</span></div>
+        ))}
+        <button className="btn btn-outline-red" style={{marginTop:16}} onClick={()=>del(detail.id)}>この圃場を削除</button>
+      </Modal>}
+      {modal&&<Modal title="圃場を追加" onClose={()=>setModal(false)}>
+        <Inp label="圃場名 *" value={form.name} onChange={e=>s("name",e.target.value)} placeholder="例: 上の畑"/>
+        <Sel label="品種" value={form.variety} onChange={e=>s("variety",e.target.value)} opts={VARIETIES}/>
+        <div className="form-row">
+          <Inp label="面積 (ha)" type="number" value={form.area} onChange={e=>s("area",e.target.value)} placeholder="1.0"/>
+          <Inp label="標高 (m)" type="number" value={form.altitude} onChange={e=>s("altitude",e.target.value)} placeholder="1000"/>
+        </div>
+        <Sel label="状態" value={form.status} onChange={e=>s("status",e.target.value)} opts={STATUSES}/>
+        <Inp label="定植予定日" type="date" value={form.planted} onChange={e=>s("planted",e.target.value)}/>
+        <Txt label="メモ" value={form.memo} onChange={e=>s("memo",e.target.value)} placeholder="連作年数・土壌状況など"/>
+        <button className="btn btn-green" style={{marginTop:8}} onClick={add}>追加する</button>
+      </Modal>}
+    </div>
+  );
+}
+
+// ── 作業記録 ──
+function WorkTab({records,setRecords,fields}){
+  const [modal,setModal]=useState(false);
+  const [filter,setFilter]=useState("すべて");
+  const today=new Date().toISOString().slice(0,10);
+  const blank={date:today,field:fields[0]?.name||"",work:"耕起・整地",memo:"",cost:"",weather:"晴"};
+  const [form,setForm]=useState(blank);
+  const s=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const add=()=>{if(!form.field)return;setRecords(p=>[{...form,id:Date.now(),cost:parseInt(form.cost)||0},...p]);setModal(false);};
+  const del=id=>setRecords(p=>p.filter(r=>r.id!==id));
+  const wIcon={"晴":"☀️","曇":"☁️","雨":"🌧️","雪":"❄️","霜":"🧊"};
+  const filters=["すべて","農薬散布","定植","収穫","石灰施用・pH調整","土壌消毒"];
+  const shown=filter==="すべて"?[...records].sort((a,b)=>b.date.localeCompare(a.date)):[...records].filter(r=>r.work===filter).sort((a,b)=>b.date.localeCompare(a.date));
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+        <div style={{fontWeight:700,fontSize:16}}>作業記録</div>
+        <button className="btn btn-green" style={{width:"auto",padding:"8px 16px",fontSize:14}} onClick={()=>setModal(true)}>＋ 記録</button>
+      </div>
+      <div className="filter-row">{filters.map(w=><button key={w} className={"pill"+(filter===w?" active":"")} onClick={()=>setFilter(w)}>{w}</button>)}</div>
+      {shown.map(r=>(
+        <div key={r.id} className="card" style={{marginBottom:8,padding:12}}>
+          <div style={{display:"flex",gap:10}}>
+            <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:44,flexShrink:0}}>
+              <div style={{fontSize:11,color:"#9ca3af"}}>{r.date.slice(5,7)}/{r.date.slice(8)}</div>
+              <div style={{fontSize:20}}>{wIcon[r.weather]||"🌥"}</div>
+            </div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                <span style={{fontWeight:700,fontSize:14,color:"#1f2937"}}>{r.field}</span>
+                <span className="badge badge-green">{r.work}</span>
+              </div>
+              {r.memo&&<div style={{fontSize:11,color:"#9ca3af",marginTop:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.memo}</div>}
+              {r.cost>0&&<div style={{fontSize:11,color:"#f97316",marginTop:2}}>¥{r.cost.toLocaleString()}</div>}
+            </div>
+            <button className="delete-btn" onClick={()=>del(r.id)}>×</button>
+          </div>
+        </div>
+      ))}
+      {shown.length===0&&<div style={{textAlign:"center",color:"#9ca3af",padding:"40px 0",fontSize:14}}>記録がありません</div>}
+      {modal&&<Modal title="作業を記録" onClose={()=>setModal(false)}>
+        <Inp label="作業日 *" type="date" value={form.date} onChange={e=>s("date",e.target.value)}/>
+        <div className="form-row">
+          <Sel label="圃場" value={form.field} onChange={e=>s("field",e.target.value)} opts={fields.map(f=>f.name)}/>
+          <Sel label="天気" value={form.weather} onChange={e=>s("weather",e.target.value)} opts={["晴","曇","雨","雪","霜"]}/>
+        </div>
+        <Sel label="作業種別 *" value={form.work} onChange={e=>s("work",e.target.value)} opts={WORK_TYPES}/>
+        <Txt label="メモ" value={form.memo} onChange={e=>s("memo",e.target.value)} placeholder="使用資材・数量・特記事項など"/>
+        <Inp label="費用 (円)" type="number" value={form.cost} onChange={e=>s("cost",e.target.value)} placeholder="0"/>
+        <button className="btn btn-green" style={{marginTop:8}} onClick={add}>記録する</button>
+      </Modal>}
+    </div>
+  );
+}
+
+// ── 農薬 ──
+function PesticideTab({sprayLog,setSprayLog,fields}){
+  const [view,setView]=useState("基準");
+  const [detail,setDetail]=useState(null);
+  const [logModal,setLogModal]=useState(false);
+  const [calcDrug,setCalcDrug]=useState(null);
+  const [calcL,setCalcL]=useState("100");
+  const today=new Date().toISOString().slice(0,10);
+  const blank={date:today,field:fields[0]?.name||"",pesticideId:1,liters:"100",memo:""};
+  const [form,setForm]=useState(blank);
+  const s=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const addLog=()=>{setSprayLog(p=>[{...form,id:Date.now(),pesticideId:parseInt(form.pesticideId),liters:parseFloat(form.liters)||0},...p]);setLogModal(false);};
+  const delLog=id=>setSprayLog(p=>p.filter(l=>l.id!==id));
+  const typeBg=t=>t==="殺虫剤"?"badge badge-red":t==="殺菌剤"?"badge badge-purple":"badge badge-amber";
+  const typeIcon=t=>t==="殺虫剤"?"🐛":t==="殺菌剤"?"🍄":"🪨";
+  const usageCount=useMemo(()=>{const m={};sprayLog.forEach(l=>{m[l.pesticideId]=(m[l.pesticideId]||0)+1;});return m;},[sprayLog]);
+  const calcMl=calcDrug&&calcL?((parseFloat(calcL)*1000)/calcDrug.dilution).toFixed(1):null;
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+        <div style={{fontWeight:700,fontSize:16}}>農薬管理</div>
+        {view==="記録"&&<button className="btn btn-red" style={{width:"auto",padding:"8px 16px",fontSize:14}} onClick={()=>setLogModal(true)}>＋ 散布記録</button>}
+      </div>
+      <div className="tab-switch">
+        {["基準","記録","計算"].map(t=><button key={t} className={"tab-switch-btn"+(view===t?" active":"")} onClick={()=>setView(t)}>{t}</button>)}
+      </div>
+      {view==="基準"&&<div>
+        <div style={{fontSize:11,color:"#9ca3af",marginBottom:8}}>キャベツ適用農薬（大阪府防除指針R7年版参考）<br/>※使用前に必ず最新ラベルを確認してください</div>
+        {PESTICIDE_DB.map(p=>{
+          const used=usageCount[p.id]||0,over=used>=p.maxTimes;
+          return(<div key={p.id} className="card" style={{marginBottom:8,padding:12,cursor:"pointer",borderColor:over?"#fca5a5":"#f3f4f6"}} onClick={()=>setDetail(p)}>
+            <div style={{display:"flex",alignItems:"flex-start",gap:10}}>
+              <div style={{fontSize:20,flexShrink:0}}>{typeIcon(p.type)}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginBottom:4}}>
+                  <span style={{fontWeight:700,fontSize:14,color:"#1f2937"}}>{p.name}</span>
+                  <span className={typeBg(p.type)}>{p.type}</span>
+                  {over&&<span className="badge badge-red">上限！</span>}
+                </div>
+                <div style={{fontSize:11,color:"#6b7280"}}>{p.target}</div>
+                <div style={{display:"flex",gap:10,marginTop:4,flexWrap:"wrap"}}>
+                  {p.dilution>0&&<span style={{fontSize:11,color:"#2563eb"}}>{p.dilution}倍</span>}
+                  <span style={{fontSize:11,color:"#9ca3af"}}>{p.timing}</span>
+                  <span style={{fontSize:11,fontWeight:700,color:over?"#dc2626":"#6b7280"}}>{used}/{p.maxTimes}回</span>
+                </div>
+              </div>
+              <span style={{color:"#d1d5db",fontSize:16}}>›</span>
+            </div>
+          </div>);
+        })}
+      </div>}
+      {view==="記録"&&<div>
+        {sprayLog.length===0&&<div style={{textAlign:"center",color:"#9ca3af",padding:"40px 0",fontSize:14}}>散布記録がありません</div>}
+        {[...sprayLog].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{
+          const p=PESTICIDE_DB.find(x=>x.id===l.pesticideId);
+          return(<div key={l.id} className="card" style={{marginBottom:8,padding:12}}>
+            <div style={{display:"flex",gap:10}}>
+              <div style={{fontSize:11,color:"#9ca3af",width:42,flexShrink:0,paddingTop:2}}>{l.date.slice(5)}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:600,fontSize:14,color:"#1f2937"}}>{p?.name||"不明"}</div>
+                <div style={{fontSize:11,color:"#6b7280"}}>{l.field} / {l.liters}L散布</div>
+                {l.memo&&<div style={{fontSize:11,color:"#9ca3af",marginTop:2}}>{l.memo}</div>}
+              </div>
+              <button className="delete-btn" onClick={()=>delLog(l.id)}>×</button>
+            </div>
+          </div>);
+        })}
+      </div>}
+      {view==="計算"&&<div>
+        <div className="card card-p" style={{marginBottom:12}}>
+          <div style={{fontWeight:700,fontSize:14,marginBottom:10}}>農薬を選択</div>
+          <div style={{maxHeight:240,overflowY:"auto"}}>
+            {PESTICIDE_DB.filter(p=>p.dilution>0).map(p=>(
+              <button key={p.id} onClick={()=>setCalcDrug(p)} style={{width:"100%",textAlign:"left",padding:"10px 12px",borderRadius:10,border:`1px solid ${calcDrug?.id===p.id?"#16a34a":"#e5e7eb"}`,background:calcDrug?.id===p.id?"#f0fdf4":"#f9fafb",marginBottom:6,cursor:"pointer",display:"flex",justifyContent:"space-between",fontSize:14,fontFamily:"inherit"}}>
+                <span style={{fontWeight:600}}>{p.name}</span>
+                <span style={{color:"#9ca3af"}}>{p.dilution}倍</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {calcDrug&&<div className="card card-p">
+          <div style={{fontWeight:700,fontSize:14,marginBottom:10}}>💧 希釈計算: {calcDrug.name}</div>
+          <Inp label="散布液量 (L)" type="number" value={calcL} onChange={e=>setCalcL(e.target.value)}/>
+          {calcMl&&<div style={{background:"#f0fdf4",borderRadius:16,padding:20,textAlign:"center",marginTop:8}}>
+            <div style={{fontSize:12,color:"#6b7280",marginBottom:4}}>必要な原液量</div>
+            <div style={{fontSize:40,fontWeight:700,color:"#16a34a"}}>{calcMl}<span style={{fontSize:20}}> ml</span></div>
+            <div style={{fontSize:12,color:"#9ca3af",marginTop:4}}>散布液 {calcL}L に原液 {calcMl}ml を混合（{calcDrug.dilution}倍）</div>
+          </div>}
+        </div>}
+      </div>}
+      {detail&&<Modal title={detail.name} onClose={()=>setDetail(null)}>
+        <span className={typeBg(detail.type)} style={{display:"inline-block",marginBottom:12}}>{detail.type}</span>
+        {[["対象病害虫",detail.target],["希釈倍数",detail.dilution>0?`${detail.dilution}倍`:"土壌混和"],["使用時期",detail.timing],["最大使用回数",`${detail.maxTimes}回`]].map(([k,v])=>(
+          <div key={k} style={{background:"#f9fafb",borderRadius:12,padding:"10px 14px",marginBottom:8}}>
+            <div style={{fontSize:11,color:"#9ca3af",marginBottom:2}}>{k}</div>
+            <div style={{fontSize:14,fontWeight:600,color:"#1f2937"}}>{v}</div>
+          </div>
+        ))}
+        {detail.note&&<div style={{background:"#fffbeb",borderRadius:12,padding:"10px 14px",marginBottom:8,border:"1px solid #fde68a"}}><div style={{fontSize:11,fontWeight:700,color:"#92400e",marginBottom:2}}>⚠️ 注意</div><div style={{fontSize:12,color:"#78350f"}}>{detail.note}</div></div>}
+        <div style={{background:"#eff6ff",borderRadius:12,padding:"10px 14px",marginBottom:12}}>
+          <div style={{fontSize:11,color:"#3b82f6",marginBottom:2}}>今作の使用回数</div>
+          <div style={{fontSize:24,fontWeight:700,color:"#1d4ed8"}}>{usageCount[detail.id]||0} <span style={{fontSize:14,color:"#93c5fd",fontWeight:400}}>/ {detail.maxTimes} 回</span></div>
+        </div>
+        <button className="btn" style={{background:"#eff6ff",color:"#2563eb"}} onClick={()=>{setView("計算");setCalcDrug(detail);setDetail(null);}}>この農薬で希釈計算する</button>
+      </Modal>}
+      {logModal&&<Modal title="散布記録を追加" onClose={()=>setLogModal(false)}>
+        <Inp label="散布日" type="date" value={form.date} onChange={e=>s("date",e.target.value)}/>
+        <Sel label="圃場" value={form.field} onChange={e=>s("field",e.target.value)} opts={fields.map(f=>f.name)}/>
+        <div className="form-group"><label className="form-label">農薬名</label>
+          <select className="form-input" value={form.pesticideId} onChange={e=>s("pesticideId",parseInt(e.target.value))}>
+            {PESTICIDE_DB.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+        <Inp label="散布液量 (L)" type="number" value={form.liters} onChange={e=>s("liters",e.target.value)} placeholder="100"/>
+        <Txt label="メモ" value={form.memo} onChange={e=>s("memo",e.target.value)} placeholder="対象害虫・発生状況など"/>
+        <button className="btn btn-red" style={{marginTop:8}} onClick={addLog}>記録する</button>
+      </Modal>}
+    </div>
+  );
+}
+
+// ── 気象 ──
+function WeatherTab(){
+  const [weather,setWeather]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(null);
+  const [baseTemp,setBaseTemp]=useState(5);
+  useEffect(()=>{
+    (async()=>{
+      try{
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,weather_code&past_days=13&forecast_days=1&timezone=Asia%2FTokyo`);
+        const d=await r.json();setWeather(d.daily);
+      }catch(e){setError("気象データ取得失敗（オフライン時はご利用できません）");}
+      finally{setLoading(false);}
+    })();
+  },[]);
+  const wmoIcon=c=>{if(c===0)return"☀️";if(c<=3)return"⛅";if(c<=49)return"🌫️";if(c<=69)return"🌧️";if(c<=79)return"🌨️";return"⛈️";};
+  const days=weather?.time||[];
+  const recent=days.slice(-14);
+  const accTemp=useMemo(()=>weather?weather.temperature_2m_mean.reduce((s,t)=>s+Math.max(0,t-baseTemp),0).toFixed(1):0,[weather,baseTemp]);
+  const totalRain=useMemo(()=>weather?weather.precipitation_sum.reduce((s,r)=>s+r,0).toFixed(1):0,[weather]);
+  const avgTemp=useMemo(()=>{if(!weather)return 0;const a=weather.temperature_2m_mean;return(a.reduce((s,t)=>s+t,0)/a.length).toFixed(1);},[weather]);
+  const minOfMin=useMemo(()=>weather?Math.min(...weather.temperature_2m_min).toFixed(1):null,[weather]);
+  const advices=[];
+  if(weather){
+    if(parseFloat(minOfMin)<2)advices.push({c:"🧊",t:"最低気温2℃以下の日あり — 霜害・凍霜リスク。防霜シートの準備を"});
+    if(parseFloat(totalRain)>60)advices.push({c:"⚠️",t:"多雨傾向 — べと病・菌核病リスク上昇。予防的散布を推奨"});
+    if(parseFloat(totalRain)<15)advices.push({c:"💧",t:"少雨傾向 — 適切な灌水を。アブラムシ・コナガ発生増加に注意"});
+    if(parseFloat(avgTemp)>=22)advices.push({c:"🌡️",t:"高温注意 — 萎黄病リスク。耐病性品種の優先を"});
+    if(parseFloat(avgTemp)<8)advices.push({c:"❄️",t:"低温期 — べと病多発注意。定植後の活着不良リスクあり"});
+    if(advices.length===0)advices.push({c:"✅",t:"概ね適温・適湿。コナガ・アオムシの定期的な発生確認を"});
+  }
+  if(loading)return<div style={{textAlign:"center",padding:"60px 0",color:"#9ca3af"}}>🌤️ 嬬恋村田代の気象データ取得中...</div>;
+  if(error)return<div style={{textAlign:"center",padding:"40px 16px",color:"#ef4444",fontSize:13}}>{error}<br/><span style={{color:"#9ca3af",fontSize:12,marginTop:8,display:"block"}}>※気象機能はオンライン接続時のみ利用できます</span></div>;
+  return(
+    <div>
+      <div style={{background:"#166534",borderRadius:14,padding:"10px 14px",color:"#fff",fontSize:13,display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+        <span>🗻 嬬恋村田代 / 標高約1,000m</span>
+        <span style={{fontSize:11,color:"#86efac"}}>Open-Meteo</span>
+      </div>
+      <div className="grid2">
+        {[{l:"14日間平均気温",v:`${avgTemp}℃`,i:"🌡️",bg:"#fff7ed"},{l:"最低気温（14日）",v:`${minOfMin}℃`,i:"🧊",bg:"#eff6ff"},{l:"14日間降雨量",v:`${totalRain}mm`,i:"🌧️",bg:"#f0f9ff"},{l:`積算気温(${baseTemp}℃基準)`,v:`${accTemp}℃`,i:"📈",bg:"#f0fdf4"}].map(x=>(
+          <div key={x.l} className="kpi-card" style={{background:x.bg}}>
+            <div style={{fontSize:20,marginBottom:2}}>{x.i}</div>
+            <div style={{fontSize:10,color:"#6b7280"}}>{x.l}</div>
+            <div style={{fontWeight:700,fontSize:18,color:"#1f2937"}}>{x.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card card-p" style={{marginBottom:12}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+          <div style={{fontWeight:700,fontSize:14}}>積算基準温度</div>
+          <div style={{fontWeight:700,fontSize:18,color:"#16a34a"}}>{baseTemp}℃</div>
+        </div>
+        <input type="range" min={0} max={15} step={1} value={baseTemp} onChange={e=>setBaseTemp(parseInt(e.target.value))} style={{width:"100%",accentColor:"#16a34a"}}/>
+        <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#9ca3af",marginTop:4}}>
+          <span>0℃</span><span>キャベツ標準: 5℃</span><span>15℃</span>
+        </div>
+      </div>
+      <div className="advice-box" style={{marginBottom:12}}>
+        <div style={{fontWeight:700,fontSize:13,color:"#92400e",marginBottom:8}}>🥬 嬬恋田代・気象アドバイス</div>
+        {advices.map((a,i)=><div key={i} style={{display:"flex",gap:8,fontSize:12,color:"#78350f",marginBottom:i<advices.length-1?6:0}}><span>{a.c}</span><span>{a.t}</span></div>)}
+      </div>
+      <div className="card card-p">
+        <div style={{fontWeight:700,fontSize:14,marginBottom:10}}>📅 過去14日間（嬬恋村田代）</div>
+        <div style={{overflowX:"auto"}}>
+          <table style={{minWidth:340}}>
+            <thead><tr>
+              <th style={{textAlign:"left"}}>日付</th><th>天気</th><th>最高</th><th>最低</th><th>平均</th><th>雨mm</th><th>積算</th>
+            </tr></thead>
+            <tbody>{(()=>{let acc=0;return recent.map((d,i)=>{
+              const idx=days.indexOf(d),hi=weather.temperature_2m_max[idx],lo=weather.temperature_2m_min[idx],av=weather.temperature_2m_mean[idx],rain=weather.precipitation_sum[idx],code=weather.weather_code[idx];
+              acc+=Math.max(0,av-baseTemp);
+              const isToday=i===recent.length-1,frost=lo<2;
+              return(<tr key={d} className={isToday?"today":""}>
+                <td>{d.slice(5).replace("-","/")} {isToday&&<b style={{color:"#16a34a"}}>今</b>}{frost&&"🧊"}</td>
+                <td style={{textAlign:"center"}}>{wmoIcon(code)}</td>
+                <td style={{color:"#ef4444",fontWeight:600}}>{hi?.toFixed(1)}</td>
+                <td style={{color:frost?"#2563eb":"#60a5fa",fontWeight:600}}>{lo?.toFixed(1)}</td>
+                <td>{av?.toFixed(1)}</td>
+                <td style={{color:"#60a5fa"}}>{rain?.toFixed(1)}</td>
+                <td style={{color:"#16a34a",fontWeight:600}}>{acc.toFixed(0)}</td>
+              </tr>);
+            });})()}</tbody>
+          </table>
+          <div style={{fontSize:11,color:"#9ca3af",marginTop:6}}>🧊=最低気温2℃以下（霜害注意）／積算気温は14日累計</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── 収支 ──
+function FinanceTab({finance,setFinance}){
+  const [modal,setModal]=useState(false);
+  const [vy,setVy]=useState("2026");
+  const today=new Date().toISOString().slice(0,10);
+  const blank={date:today,type:"収入",cat:"JA出荷",item:"",amount:""};
+  const [form,setForm]=useState(blank);
+  const s=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const incCats=["JA出荷","直売","補助金・助成金","その他収入"];
+  const expCats=["農薬・土壌資材","肥料・石灰","農機・燃料","種苗","労務費","資材費","その他支出"];
+  const add=()=>{if(!form.item||!form.amount)return;setFinance(p=>[{...form,id:Date.now(),amount:parseInt(form.amount)||0},...p]);setModal(false);};
+  const del=id=>setFinance(p=>p.filter(f=>f.id!==id));
+  const years=[...new Set(finance.map(f=>f.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+  const yData=finance.filter(f=>f.date.startsWith(vy));
+  const inc=yData.filter(f=>f.type==="収入").reduce((s,f)=>s+f.amount,0);
+  const exp=yData.filter(f=>f.type==="支出").reduce((s,f)=>s+f.amount,0);
+  const byCat=useMemo(()=>{const m={};yData.forEach(f=>{m[f.cat]=(m[f.cat]||0)+f.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);},[yData]);
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+        <div style={{fontWeight:700,fontSize:16}}>収支管理</div>
+        <button className="btn btn-green" style={{width:"auto",padding:"8px 16px",fontSize:14}} onClick={()=>setModal(true)}>＋ 入力</button>
+      </div>
+      <div style={{display:"flex",gap:6,marginBottom:12}}>
+        {years.map(y=><button key={y} className={"pill"+(vy===y?" active":"")} onClick={()=>setVy(y)}>{y}年</button>)}
+      </div>
+      <div className="grid2" style={{gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:12}}>
+        <div className="kpi-card" style={{background:"#f0fdf4",padding:12,textAlign:"center"}}><div style={{fontSize:11,color:"#6b7280"}}>収入</div><div style={{fontWeight:700,color:"#16a34a",fontSize:15}}>¥{(inc/10000).toFixed(0)}万</div></div>
+        <div className="kpi-card" style={{background:"#fef2f2",padding:12,textAlign:"center"}}><div style={{fontSize:11,color:"#6b7280"}}>支出</div><div style={{fontWeight:700,color:"#dc2626",fontSize:15}}>¥{(exp/10000).toFixed(0)}万</div></div>
+        <div className="kpi-card" style={{background:inc-exp>=0?"#eff6ff":"#fff7ed",padding:12,textAlign:"center"}}><div style={{fontSize:11,color:"#6b7280"}}>収支</div><div style={{fontWeight:700,color:inc-exp>=0?"#2563eb":"#ea580c",fontSize:15}}>¥{((inc-exp)/10000).toFixed(0)}万</div></div>
+      </div>
+      {byCat.length>0&&<div className="card card-p" style={{marginBottom:12}}>
+        <div style={{fontWeight:700,fontSize:13,color:"#9ca3af",marginBottom:10}}>カテゴリ別</div>
+        {byCat.map(([cat,amt])=>{const isInc=incCats.includes(cat),base=isInc?inc:exp||1;return(
+          <div key={cat} style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+            <div style={{fontSize:12,color:"#374151",width:90,flexShrink:0}}>{cat}</div>
+            <div className="progress-bar" style={{flex:1}}><div className="progress-fill" style={{width:`${Math.round(amt/base*100)}%`,background:isInc?"#4ade80":"#f87171"}}/></div>
+            <div style={{fontSize:12,fontWeight:600,width:52,textAlign:"right",color:isInc?"#16a34a":"#dc2626"}}>¥{(amt/10000).toFixed(1)}万</div>
+          </div>
+        );})}
+      </div>}
+      {[...yData].sort((a,b)=>b.date.localeCompare(a.date)).map(f=>(
+        <div key={f.id} className="card" style={{marginBottom:8,padding:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <div style={{fontSize:11,color:"#9ca3af",width:36,flexShrink:0}}>{f.date.slice(5)}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:13,color:"#374151",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{f.item}</div>
+              <span className="badge badge-gray" style={{marginTop:3}}>{f.cat}</span>
+            </div>
+            <div style={{fontWeight:700,fontSize:14,flexShrink:0,color:f.type==="収入"?"#16a34a":"#dc2626"}}>{f.type==="収入"?"+":"-"}¥{f.amount.toLocaleString()}</div>
+            <button className="delete-btn" onClick={()=>del(f.id)}>×</button>
+          </div>
+        </div>
+      ))}
+      {yData.length===0&&<div style={{textAlign:"center",color:"#9ca3af",padding:"40px 0",fontSize:14}}>記録がありません</div>}
+      {modal&&<Modal title="収支を入力" onClose={()=>setModal(false)}>
+        <Inp label="日付 *" type="date" value={form.date} onChange={e=>s("date",e.target.value)}/>
+        <Sel label="種別" value={form.type} onChange={e=>{s("type",e.target.value);s("cat",e.target.value==="収入"?incCats[0]:expCats[0]);}} opts={["収入","支出"]}/>
+        <Sel label="カテゴリ" value={form.cat} onChange={e=>s("cat",e.target.value)} opts={form.type==="収入"?incCats:expCats}/>
+        <Inp label="内容 *" value={form.item} onChange={e=>s("item",e.target.value)} placeholder="例: キャベツ出荷 3,000玉"/>
+        <Inp label="金額 (円) *" type="number" value={form.amount} onChange={e=>s("amount",e.target.value)} placeholder="100000"/>
+        <button className="btn btn-green" style={{marginTop:8}} onClick={add}>入力する</button>
+      </Modal>}
+    </div>
+  );
+}
+
+// ── メイン ──
+function App(){
+  const [tab,setTab]=useState(0);
+  const [fields,setFields]=useState(initFields);
+  const [records,setRecords]=useState(initRecords);
+  const [sprayLog,setSprayLog]=useState(initSprayLog);
+  const [finance,setFinance]=useState(initFinance);
+  const tabs=[{l:"ホーム",i:"🏠"},{l:"圃場",i:"🗾"},{l:"作業",i:"📝"},{l:"農薬",i:"🧪"},{l:"気象",i:"🌤"},{l:"収支",i:"💴"}];
+  return(
+    <div className="app">
+      <div className="header">
+        <span style={{fontSize:26}}>🥬</span>
+        <div><div className="header-title">キャベツ営農ノート</div><div className="header-sub">嬬恋村田代 ／ 夏秋キャベツ専作</div></div>
+        <div className="header-right"><div>🗻 標高 約1,000m</div></div>
+      </div>
+      <div className="content">
+        {tab===0&&<HomeTab fields={fields} records={records} finance={finance}/>}
+        {tab===1&&<FieldTab fields={fields} setFields={setFields}/>}
+        {tab===2&&<WorkTab records={records} setRecords={setRecords} fields={fields}/>}
+        {tab===3&&<PesticideTab sprayLog={sprayLog} setSprayLog={setSprayLog} fields={fields}/>}
+        {tab===4&&<WeatherTab/>}
+        {tab===5&&<FinanceTab finance={finance} setFinance={setFinance}/>}
+      </div>
+      <div className="bottom-nav">
+        {tabs.map((t,i)=>(
+          <button key={t.l} className={"nav-btn"+(tab===i?" active":"")} onClick={()=>setTab(i)}>
+            <span className="nav-icon">{t.i}</span>
+            <span>{t.l}</span>
+            {tab===i&&<div className="nav-dot"/>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
